@@ -1,5 +1,6 @@
 import isar.state_machine.states.intervention_needed as InterventionNeeded
 import isar.state_machine.states.lockdown_with_mission as LockdownWithMission
+import isar.state_machine.states.returning_home as ReturningHome
 from isar.apis.models.models import LockdownResponse
 from isar.models.events import AbortedMission, EmptyMessage
 from isar.models.mqtt_queue import MissionResultStatus
@@ -22,6 +23,15 @@ state: StateDef[AbortedMission] = StateDef(
     name=States.GoingToLockdownWithMission,
     handlers=lambda: (
         EventHandler(
+            event=lambda e: e.api_calls.release_lockdown,
+            branches=(
+                Branch(
+                    ReturningHome.transition_from_lockdown,
+                    lambda _, __: None,
+                ),
+            ),
+        ),
+        EventHandler(    
             event=lambda e: e.action_requests.return_home.failure,
             branches=(
                 Branch(
