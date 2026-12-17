@@ -1,5 +1,6 @@
 import isar.state_machine.states.intervention_needed as InterventionNeeded
 import isar.state_machine.states.lockdown as Lockdown
+import isar.state_machine.states.returning_home as ReturningHome
 from isar.apis.models.models import LockdownResponse
 from isar.models.events import EmptyMessage
 from isar.state_machine.output_events import OutputEvent
@@ -15,6 +16,10 @@ from isar.state_machine.states_enum import States
 state: StateDef[None] = StateDef(
     name=States.GoingToLockdown,
     handlers=lambda: (
+        EventHandler(
+            event=lambda e: e.api_calls.release_lockdown,
+            branches=(Branch(ReturningHome.transition_from_lockdown),),
+        ),
         EventHandler(
             event=lambda e: e.action_requests.return_home.failure,
             branches=(
